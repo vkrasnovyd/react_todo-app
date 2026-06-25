@@ -1,5 +1,9 @@
 # React ToDo App
 
+[DEMO LINK](https://vkrasnovyd.github.io/react_todo-app/)
+
+## Task
+
 Implement a simple [TODO app](https://mate-academy.github.io/react_todo-app/) that functions as described below.
 
 > If you are unsure about how a feature should work, open the real TodoApp and observe its behavior.
