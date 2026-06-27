@@ -1,0 +1,81 @@
+import classNames from 'classnames';
+import {
+  TodoStatusOption,
+  TodoStatusOptions,
+  todoStatusOptions,
+} from '../../types/TodoStatusOption';
+import { Todo } from '../../types/Todo';
+import { StateSetter } from '../../types/StateSetter';
+
+interface Props {
+  allTodos: Todo[];
+  setTodos: StateSetter<Todo[]>;
+  currentFilter: TodoStatusOption;
+}
+
+export const Footer: React.FC<Props> = ({
+  allTodos,
+  setTodos,
+  currentFilter,
+}) => {
+  const activeTodos: Todo[] = [];
+  const completedTodos: Todo[] = [];
+  const completedTodosIds: number[] = [];
+
+  allTodos.forEach(todo => {
+    if (todo.completed) {
+      completedTodos.push(todo);
+      completedTodosIds.push(todo.id);
+    } else {
+      activeTodos.push(todo);
+    }
+  });
+
+  const handleCleanup = () => {
+    setTodos(current =>
+      current.filter(todo => !completedTodosIds.includes(todo.id)),
+    );
+  };
+
+  return (
+    <footer
+      className={classNames('todoapp__footer', { hidden: !!allTodos })}
+      data-cy="Footer"
+    >
+      <span className="todo-count" data-cy="TodosCounter">
+        {activeTodos.length} items left
+      </span>
+
+      <nav className="filter" data-cy="Filter">
+        {todoStatusOptions.map(option => {
+          const capitalizedOption =
+            option.charAt(0).toUpperCase() + option.slice(1);
+          const urlSuffix = option === TodoStatusOptions.ALL ? '' : option;
+
+          return (
+            <a
+              href={`#/${urlSuffix}`}
+              className={classNames('filter__link', {
+                selected: currentFilter === option,
+              })}
+              data-cy={`FilterLink${capitalizedOption}`}
+              key={option}
+            >
+              {capitalizedOption}
+            </a>
+          );
+        })}
+      </nav>
+
+      <button
+        type="button"
+        className="todoapp__clear-completed"
+        data-cy="ClearCompletedButton"
+        disabled={!completedTodos.length}
+        onClick={handleCleanup}
+      >
+        Clear completed
+      </button>
+    </footer>
+  );
+};
