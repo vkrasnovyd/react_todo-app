@@ -11,9 +11,10 @@ import { Todo } from './types/Todo';
 import { Footer } from './components/Footer';
 import { TodoList } from './components/TodoList';
 import { NewTodoForm } from './components/NewTodoForm';
+import { usePersistantState } from './util/usePersistantState';
 
 export const App: React.FC = () => {
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const [todos, setTodos] = usePersistantState<Todo[]>('all-todos', []);
   const [filter, setFilter] = useState<TodoStatusOption>(TodoStatusOptions.ALL);
   const [error, setError] = useState('');
 
