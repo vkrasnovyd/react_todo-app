@@ -23,6 +23,18 @@ export const App: React.FC = () => {
     setTimeout(() => setError(''), timeout);
   };
 
+  const handleToggleAll = () => {
+    setTodos(current => {
+      const newCompleted = current.every(todo => todo.completed) ? false : true;
+
+      return current.map(todo =>
+        todo.completed == newCompleted
+          ? todo
+          : { ...todo, completed: newCompleted },
+      );
+    });
+  };
+
   const getWindowHash = (): TodoStatusOption => {
     const hash = window.location.hash.slice(2);
 
@@ -65,6 +77,7 @@ export const App: React.FC = () => {
           {renderTodosList && (
             <button
               type="button"
+              onClick={handleToggleAll}
               className={classNames('todoapp__toggle-all', {
                 active: toggleButtonActive,
               })}
