@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, RefObject, useState } from 'react';
 import { Todo } from '../../types/Todo';
 import { StateSetter } from '../../types/StateSetter';
 
@@ -6,12 +6,14 @@ interface Props {
   setTodos: StateSetter<Todo[]>;
   setError: (msg: string) => void;
   setDisappearingError: (msg: string, timeout?: number) => void;
+  newTodoRef: RefObject<HTMLInputElement>;
 }
 
 export const NewTodoForm: React.FC<Props> = ({
   setTodos,
   setError,
   setDisappearingError,
+  newTodoRef,
 }) => {
   const [title, setTitle] = useState('');
 
@@ -44,6 +46,7 @@ export const NewTodoForm: React.FC<Props> = ({
         type="text"
         className="todoapp__new-todo"
         placeholder="What needs to be done?"
+        ref={newTodoRef}
         value={title}
         onChange={e => setTitle(e.target.value)}
       />

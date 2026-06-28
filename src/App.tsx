@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames';
 
 import {
@@ -17,6 +17,8 @@ export const App: React.FC = () => {
   const [todos, setTodos] = usePersistantState<Todo[]>('all-todos', []);
   const [filter, setFilter] = useState<TodoStatusOption>(TodoStatusOptions.ALL);
   const [error, setError] = useState('');
+  const [newTodoFocused, setNewTodoFocused] = useState(true);
+  const newTodoField = useRef<HTMLInputElement>(null);
 
   const setDisappearingError = (msg: string, timeout: number = 3000) => {
     setError(msg);
@@ -51,6 +53,12 @@ export const App: React.FC = () => {
 
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  useEffect(() => {
+    if (newTodoFocused) {
+      newTodoField.current?.focus();
+    }
+  }, [newTodoFocused, todos.length]);
 
   const visibleTodos = useMemo(() => {
     switch (filter) {
@@ -89,10 +97,15 @@ export const App: React.FC = () => {
             setTodos={setTodos}
             setError={setError}
             setDisappearingError={setDisappearingError}
+            newTodoRef={newTodoField}
           />
         </header>
 
-        <TodoList visibleTodos={visibleTodos} setTodos={setTodos} />
+        <TodoList
+          visibleTodos={visibleTodos}
+          setTodos={setTodos}
+          setNewTodoFocused={setNewTodoFocused}
+        />
 
         {!!todos.length && (
           <Footer allTodos={todos} setTodos={setTodos} currentFilter={filter} />

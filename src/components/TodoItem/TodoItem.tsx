@@ -2,16 +2,33 @@
 import classNames from 'classnames';
 import { Todo } from '../../types/Todo';
 import { StateSetter } from '../../types/StateSetter';
-import { FormEvent, useState } from 'react';
+import { createRef, FormEvent, useEffect, useState } from 'react';
 
 interface Props {
   todo: Todo;
   setTodos: StateSetter<Todo[]>;
+  setNewTodoFocused: StateSetter<boolean>;
 }
 
-export const TodoItem: React.FC<Props> = ({ todo, setTodos }) => {
+export const TodoItem: React.FC<Props> = ({
+  todo,
+  setTodos,
+  setNewTodoFocused,
+}) => {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(todo.title);
+  const nodeRef = createRef<HTMLInputElement>();
+
+  const setEditingAndNewTodoFocus = (newEditingState: boolean) => {
+    setEditing(newEditingState);
+    setNewTodoFocused(!newEditingState);
+  };
+
+  useEffect(() => {
+    if (editing) {
+      nodeRef.current?.focus();
+    }
+  }, [editing, nodeRef]);
 
   const handleTogleCompleted = (todoId: number) => {
     setTodos((currentTodos: Todo[]) =>
@@ -47,14 +64,14 @@ export const TodoItem: React.FC<Props> = ({ todo, setTodos }) => {
 
     handleTitleChange(trimmedTitle);
     setTitle(trimmedTitle);
-    setEditing(false);
+    setEditingAndNewTodoFocus(false);
   };
 
   const handleFormReset = (event: React.KeyboardEvent<HTMLInputElement>) => {
     event.preventDefault();
     if (event.key === 'Escape') {
       setTitle(todo.title);
-      setEditing(false);
+      setEditingAndNewTodoFocus(false);
     }
   };
 
@@ -82,6 +99,7 @@ export const TodoItem: React.FC<Props> = ({ todo, setTodos }) => {
             className="todo__title-field"
             placeholder="Empty todo will be deleted"
             value={title}
+            ref={nodeRef}
             onChange={e => setTitle(e.target.value)}
             onKeyUp={e => handleFormReset(e)}
             onBlur={handleFormSubmit}
@@ -92,7 +110,7 @@ export const TodoItem: React.FC<Props> = ({ todo, setTodos }) => {
           <span
             data-cy="TodoTitle"
             className="todo__title"
-            onDoubleClick={() => setEditing(true)}
+            onDoubleClick={() => setEditingAndNewTodoFocus(true)}
           >
             {todo.title}
           </span>
