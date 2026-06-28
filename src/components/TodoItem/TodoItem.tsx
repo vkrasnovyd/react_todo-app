@@ -2,6 +2,7 @@
 import classNames from 'classnames';
 import { Todo } from '../../types/Todo';
 import { StateSetter } from '../../types/StateSetter';
+import { FormEvent, useState } from 'react';
 
 interface Props {
   todo: Todo;
@@ -9,7 +10,8 @@ interface Props {
 }
 
 export const TodoItem: React.FC<Props> = ({ todo, setTodos }) => {
-  const editing = false;
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(todo.title);
 
   const handleTogleCompleted = (todoId: number) => {
     setTodos((currentTodos: Todo[]) =>
@@ -19,10 +21,41 @@ export const TodoItem: React.FC<Props> = ({ todo, setTodos }) => {
     );
   };
 
+  const handleTitleChange = (newTitle: string) => {
+    setTodos(currentTodos => {
+      return currentTodos.map(t =>
+        t.id !== todo.id ? t : { ...t, title: newTitle },
+      );
+    });
+  };
+
   const handleDelete = () => {
     setTodos((currentTodos: Todo[]) =>
       currentTodos.filter(t => t.id !== todo.id),
     );
+  };
+
+  const handleFormSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const trimmedTitle = title.trim();
+
+    if (!trimmedTitle) {
+      handleDelete();
+
+      return;
+    }
+
+    handleTitleChange(trimmedTitle);
+    setTitle(trimmedTitle);
+    setEditing(false);
+  };
+
+  const handleFormReset = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    event.preventDefault();
+    if (event.key === 'Escape') {
+      setTitle(todo.title);
+      setEditing(false);
+    }
   };
 
   return (
@@ -42,18 +75,25 @@ export const TodoItem: React.FC<Props> = ({ todo, setTodos }) => {
       </label>
 
       {editing ? (
-        <form>
+        <form onSubmit={handleFormSubmit}>
           <input
             data-cy="TodoTitleField"
             type="text"
             className="todo__title-field"
             placeholder="Empty todo will be deleted"
-            value="Todo is being edited now"
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            onKeyUp={e => handleFormReset(e)}
+            onBlur={handleFormSubmit}
           />
         </form>
       ) : (
         <>
-          <span data-cy="TodoTitle" className="todo__title">
+          <span
+            data-cy="TodoTitle"
+            className="todo__title"
+            onDoubleClick={() => setEditing(true)}
+          >
             {todo.title}
           </span>
           <button
