@@ -5,10 +5,8 @@ export function usePersistantState<T>(
   key: string,
   initialState: T | (() => T),
 ): [T, StateSetter<T>] {
-  const prefixedKey = 'local-storage-' + key;
-
   const [value, setValue] = useState<T>(() => {
-    const storedValue = localStorage.getItem(prefixedKey);
+    const storedValue = localStorage.getItem(key);
 
     if (storedValue !== null) {
       return JSON.parse(storedValue);
@@ -22,8 +20,8 @@ export function usePersistantState<T>(
   });
 
   useEffect(() => {
-    localStorage.setItem(prefixedKey, JSON.stringify(value));
-  }, [value, prefixedKey]);
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [value, key]);
 
   return [value, setValue];
 }

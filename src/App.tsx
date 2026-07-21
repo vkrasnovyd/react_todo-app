@@ -14,7 +14,7 @@ import { NewTodoForm } from './components/NewTodoForm';
 import { usePersistantState } from './util/usePersistantState';
 
 export const App: React.FC = () => {
-  const [todos, setTodos] = usePersistantState<Todo[]>('all-todos', []);
+  const [todos, setTodos] = usePersistantState<Todo[]>('todos', []);
   const [filter, setFilter] = useState<TodoStatusOption>(TodoStatusOptions.ALL);
   const [error, setError] = useState('');
   const [newTodoFocused, setNewTodoFocused] = useState(true);
